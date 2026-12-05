@@ -1,0 +1,225 @@
+
+@use "sass:map";
+
+
+$ecrane: (
+  mediu: 1000px,
+  mic: 700px
+);
+
+$durata-hover: 1s;          
+$durata-submeniu: 0.4s;     
+$durata-meniu-mic: 0.5s;    
+
+
+$nr-bare: 3;
+$latime-hamburger: 40px;
+$inaltime-bara: 6px;
+$spatiu-bare: 8px;                 
+$durata-bara: 0.9s;                
+$t: 300ms;                         
+
+$latime-bare-laterale: 4px;        
+
+
+
+@mixin ecran($nume) {
+  @media screen and (max-width: map.get($ecrane, $nume)) {
+    @content;
+  }
+}
+
+
+%buton-meniu {
+  list-style-type: none;
+  height: var(--inaltime_buton);
+  line-height: var(--inaltime_buton);
+  text-align: center;
+  font-weight: bold;
+  border: 1px solid var(--culoare-borders);
+  transition: all $durata-hover linear;
+}
+
+
+%bara-laterala {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  width: $latime-bare-laterale;
+  height: 0;
+  background-image: linear-gradient(var(--culoare-alba), var(--culoare-roz));
+  transition: height $durata-hover linear;
+}
+
+
+nav {
+  #hamburger, #ch-menu {
+    display: none;          
+  }
+}
+
+ul.meniu {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+
+  li {
+    @extend %buton-meniu;
+    flex: 1;                
+
+    a {
+      display: block;
+      height: 100%;         
+      color: inherit;
+      text-decoration: none;
+    }
+
+   
+    &:hover {
+      background-color: var(--culoare-principala);
+      color: var(--culoare-alba);
+      font-size: larger;
+    }
+  }
+
+  
+  > li {
+    position: relative;
+
+    > ul {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      padding: 0;
+      z-index: 10;
+      display: none;
+      transform-origin: top;   
+      background-color: var(--culoare-deschisa_bg);
+    }
+
+    &:hover > ul {
+      display: block;
+      animation: afis_submeniu $durata-submeniu linear forwards;
+    }
+  }
+
+  
+  ul li a {
+    position: relative;
+
+    &::before {
+      @extend %bara-laterala;
+      left: 0;
+    }
+    &::after {
+      @extend %bara-laterala;
+      right: 0;
+    }
+
+    &:hover::before, &:hover::after {
+      height: 100%;
+    }
+  }
+}
+
+@keyframes afis_submeniu {
+  0%   { transform: scaleY(0); opacity: 0; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+
+
+
+@include ecran(mediu) {
+  ul.meniu > li > a span {
+    display: none;
+  }
+}
+
+
+
+@include ecran(mic) {
+  nav #hamburger {
+    display: block;
+    position: relative;     
+    width: $latime-hamburger;
+    height: $nr-bare * $inaltime-bara + ($nr-bare - 1) * $spatiu-bare;
+    margin: 0.5em;
+    cursor: pointer;
+
+    .bara {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: $inaltime-bara;
+      border-radius: $inaltime-bara * 0.5;
+      background-color: var(--culoare-principala);
+      opacity: 0;           
+      animation: aparitie_bara $durata-bara ease-out forwards;
+    }
+
+    
+    @for $i from 1 through $nr-bare {
+      .bara:nth-child(#{$i}) {
+        top: ($i - 1) * ($inaltime-bara + $spatiu-bare);
+        animation-delay: ($i - 1) * $t;
+      }
+    }
+  }
+
+ nav {
+  height: auto;
+}
+
+ul.meniu {
+  display: none;
+
+  li {
+    width: 100%;
+    height: auto;
+    background-color: var(--culoare-roz);
+  }
+
+  ul {
+    position: static;
+  }
+
+  }
+
+  #ch-menu:checked + ul.meniu {
+    display: block;
+    transform-origin: left;
+    animation: afis_meniu $durata-meniu-mic linear;
+  }
+
+  
+  ul.meniu > li:first-child > a span {
+    display: none;
+  }}
+
+
+
+@keyframes aparitie_bara {
+  0% {
+    opacity: 0;
+    transform: translateX(-100%) scaleX(0.2);
+    background-color: var(--culoare-roz);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translateX(10%) scaleX(1.1) rotate(-8deg);
+    background-color: var(--culoare-borders);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1) rotate(0);
+    background-color: var(--culoare-principala);
+  }
+}
+
+@keyframes afis_meniu {
+  0%   { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
